@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduLearn - Login & Dashboard</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Roboto', sans-serif;
+            transition: all 0.5s ease;
+        }
+        .container {
+            width: 100%;
+            max-width: 400px;
+            margin: 1rem;
+            position: relative;
+        }
+        .login-container, .dashboard-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+        }
+        .login-container {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 2rem;
+            animation: fadeIn 1s ease-in-out;
+            z-index: 10;
+        }
+        .dashboard-container {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border-radius: 25px;
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.15);
+            padding: 2rem;
+            animation: slideInUp 1s ease-out;
+            z-index: 5;
+            display: none;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideInUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+        }
+        .btn-primary:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+        .input-group {
+            position: relative;
+            margin-bottom: 1.5rem;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px 40px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            transition: border-color 0.3s ease;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .input-group i {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #667eea;
+        }
+        .error {
+            color: #e53e3e;
+            font-size: 0.875rem;
+            margin-top: -10px;
+            margin-bottom: 10px;
+            display: none;
+            animation: slideDown 0.3s ease;
+        }
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .subject-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            color: white;
+            transition: all 0.4s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+        }
+        .subject-card:before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            transform: scaleY(0);
+            transition: transform 0.3s ease;
+        }
+        .subject-card:hover:before {
+            transform: scaleY(1);
+        }
+        .subject-card:hover {
+            transform: translateY(-10px) scale(1.03);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+        .subject-icon {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 1rem;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+        }
+        .logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid #667eea;
+        }
+        .modal {
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.5);
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
+            max-width: 400px;
+            width: 100%;
+            animation: modalFadeIn 0.3s ease-out;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Container -->
+        <div id="loginContainer" class="login-container">
+            <div class="text-center mb-6">
+                <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/ee0de0df-c6e0-4afc-8e4f-a741689b65eb.png" alt="Vibrant illustrated stack of colorful educational books on a wooden desk in a cozy study room, with pencils and a globe nearby, representing knowledge and learning" class="w-16 h-16 mx-auto mb-4 rounded-full border-2 border-indigo-500" />
+                <h1 class="text-2xl font-bold text-gray-800">Welcome to EduLearn</h1>
+                <p class="text-gray-600">Sign in to continue your learning journey</p>
+            </div>
+            <form id="loginForm">
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="username" placeholder="Username or Email" required>
+                </div>
+                <div id="usernameError" class="error">Please enter a valid username or email.</div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="password" placeholder="Password" required>
+                </div>
+                <div id="passwordError" class="error">Password must be at least 6 characters.</div>
+                <div class="flex items-center justify-between mb-4">
+                    <label class="flex items-center text-sm text-gray-600">
+                        <input type="checkbox" id="rememberMe" class="mr-2 rounded">
+                        Remember me
+                    </label>
+                    <a href="#" id="signupLink" class="text-sm text-indigo-600 hover:underline">Sign up</a>
+                </div>
+                <button type="submit" class="btn-primary w-full text-white font-semibold py-3 px-4 rounded-lg">Log In</button>
+            </form>
+            <p class="text-center text-sm text-gray-600 mt-4">New to EduLearn? <a href="#" id="signupLink" class="text-indigo-600 hover:underline">Create an account</a></p>
+        </div>
+
+        <!-- Dashboard Container -->
+        <div id="dashboardContainer" class="dashboard-container">
+            <header class="flex justify-between items-center mb-8">
+                <div class="flex items-center">
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c75d3453-0287-47dc-8410-391257e13e72.png" alt="Circular logo for EduLearn featuring stylized open book intertwined with graduation cap, in deep indigo and white tones, symbolizing education and knowledge" class="logo mr-4" />
+                    <h1 class="text-3xl font-bold text-gray-800">EduLearn Dashboard</h1>
+                </div>
+                <div class="text-right">
+                    <p class="text-gray-600">Welcome, Student!</p>
+                    <button id="logoutBtn" class="mt-1 text-sm text-indigo-600 hover:underline">Logout</button>
+                </div>
+            </header>
+            <section class="text-center mb-8">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-4">Choose Your Learning Path</h2>
+                <p class="text-gray-600">Select a subject to explore interactive lessons, quizzes, and resources tailored for your growth.</p>
+            </section>
+            <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="subject-card" onclick="selectSubject('English')">
+                    <div class="subject-icon">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">English</h3>
+                    <p class="text-sm opacity-90">Enhance your language skills with grammar, literature, and communication exercises.</p>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5acc777a-0c93-48e9-8b7b-0f8e31915412.png" alt="Detailed illustration of an open book with English text pages, a quill pen, and floating letters spelling 'LANGUAGE', set against a background of old library shelves filled with classics like Shakespeare and modern novels" class="absolute bottom-0 right-0 w-24 h-16 opacity-20 pointer-events-none" />
+                </div>
+                <div class="subject-card" onclick="selectSubject('Maths')">
+                    <div class="subject-icon">
+                        <i class="fas fa-calculator"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Maths</h3>
+                    <p class="text-sm opacity-90">Master algebra, geometry, calculus, and problem-solving techniques.</p>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/87aacf0b-d10b-44a9-ae5e-993ace13d07c.png" alt="Mathematical formulas, graphs, and geometric shapes like circles, triangles, and equations floating in a 3D space with a chalkboard background featuring complex integrals and theorems" class="absolute bottom-0 right-0 w-24 h-16 opacity-20 pointer-events-none" />
+                </div>
+                <div class="subject-card" onclick="selectSubject('Science')">
+                    <div class="subject-icon">
+                        <i class="fas fa-flask"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Science</h3>
+                    <p class="text-sm opacity-90">Explore physics, chemistry, biology, and the wonders of the natural world.</p>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/6402180c-d8d7-459d-a56b-6ef6bed48ec2.png" alt="Scientist in lab coat holding a test tube over a bubbling flask, surrounded by planets, atoms, and biological cells in a vibrant color scheme" class="absolute bottom-0 right-0 w-24 h-16 opacity-20 pointer-events-none" />
+                </div>
+                <div class="subject-card" onclick="selectSubject('I.C.T')">
+                    <div class="subject-icon">
+                        <i class="fas fa-computer"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">I.C.T</h3>
+                    <p class="text-sm opacity-90">Dive into programming, web development, and digital skills.</p>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5c23406a-b460-457a-bad6-858fad071ead.png" alt="Computer screen displaying code, keyboard, mouse, and binary code streaming in the background with programming icons" class="absolute bottom-0 right-0 w-24 h-16 opacity-20 pointer-events-none" />
+                </div>
+                <div class="subject-card" onclick="selectSubject('Geography')">
+                    <div class="subject-icon">
+                        <i class="fas fa-globe-americas"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Geography</h3>
+                    <p class="text-sm opacity-90">Discover maps, landforms, climates, and the diversity of our planet.</p>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c3a58001-9bfa-4b12-8f63-60834456393f.png" alt="World map with continents, mountains, rivers, and flags, alongside a compass and globe in a colorful landscape" class="absolute bottom-0 right-0 w-24 h-16 opacity-20 pointer-events-none" />
+                </div>
+                <div class="subject-card" onclick="selectSubject('History')">
+                    <div class="subject-icon">
+                        <i class="fas fa-clock-rotate-left"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">History</h3>
+                    <p class="text-sm opacity-90">Uncover past events, civilizations, and key figures that shaped the world.</p>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/408f2ed2-b193-4187-be27-bf921240432b.png" alt="Ancient ruins, old maps, pyramids, and historical artifacts like crowns and scrolls on a beige parchment background" class="absolute bottom-0 right-0 w-24 h-16 opacity-20 pointer-events-none" />
+                </div>
+                <div class="subject-card" onclick="selectSubject('Commerce')">
+                    <div class="subject-icon">
+                        <i class="fas fa-briefcase"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Commerce</h3>
+                    <p class="text-sm opacity-90">Learn business principles, economics, and entrepreneurship.</p>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/3fee3630-aef3-44bc-ae50-360eb97cb040.png" alt="Stack of money, graphs, calculator, handshake, and office buildings with rising arrow charts" class="absolute bottom-0 right-0 w-24 h-16 opacity-20 pointer-events-none" />
+                </div>
+                <div class="subject-card" onclick="selectSubject('Buddhist')">
+                    <div class="subject-icon">
+                        <i class="fas fa-dharmachakra"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-2">Buddhist</h3>
+                    <p class="text-sm opacity-90">Study the teachings of Buddha, mindfulness, and Buddhist philosophy.</p>
+                    <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/425292fc-2783-4200-a7a7-2040461703fe.png" alt="Lotus flower, Buddha statue, zen garden rocks, incense, and peaceful landscape with palms and mountains" class="absolute bottom-0 right-0 w-24 h-16 opacity-20 pointer-events-none" />
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <!-- Sign Up Modal -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-xl font-bold text-gray-800">Create Account</h3>
+                <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="signupForm">
+                <div class="input-group">
+                    <i class="fas fa-envelope"></i>
+                    <input type="email" id="signupEmail" placeholder="Email" required>
+                </div>
+                <div id="signupEmailError" class="error">Please enter a valid email address.</div>
+                <div class="input-group">
+                    <i class="fas fa-user"></i>
+                    <input type="text" id="signupUsername" placeholder="Username" required>
+                </div>
+                <div id="signupUsernameError" class="error">Username must be at least 3 characters.</div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="signupPassword" placeholder="Password" required>
+                </div>
+                <div id="signupPasswordError" class="error">Password must be at least 6 characters.</div>
+                <div class="input-group">
+                    <i class="fas fa-lock"></i>
+                    <input type="password" id="signupConfirmPassword" placeholder="Re-enter Password" required>
+                </div>
+                <div id="signupConfirmError" class="error">Passwords do not match.</div>
+                <button type="submit" class="btn-primary w-full text-white font-semibold py-3 px-4 rounded-lg mt-4">Sign Up</button>
+            </form>
+            <p class="text-center text-sm text-gray-600 mt-4">Already have an account? <span id="loginLink" class="text-indigo-600 hover:underline cursor-pointer">Log in</span></p>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('signupLink').addEventListener('click', function(e) {
+            e.preventDefault();
+            document.getElementById('signupModal').style.display = 'flex';
+        });
+
+        document.getElementById('closeModal').addEventListener('click', function() {
+            document.getElementById('signupModal').style.display = 'none';
+        });
+
+        document.getElementById('loginLink').addEventListener('click', function() {
+            document.getElementById('signupModal').style.display = 'none';
+        });
+
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const username = document.getElementById('username');
+            const password = document.getElementById('password');
+            const usernameError = document.getElementById('usernameError');
+            const passwordError = document.getElementById('passwordError');
+            
+            let isValid = true;
+            
+            if (username.value.trim() === '') {
+                usernameError.style.display = 'block';
+                isValid = false;
+            } else {
+                usernameError.style.display = 'none';
+            }
+            
+            if (password.value.length < 6) {
+                passwordError.style.display = 'block';
+                isValid = false;
+            } else {
+                passwordError.style.display = 'none';
+            }
+            
+            if (isValid) {
+                document.getElementById('loginContainer').style.display = 'none';
+                document.getElementById('dashboardContainer').style.display = 'block';
+                document.body.style.alignItems = 'flex-start';
+                document.body.style.paddingTop = '2rem';
+            }
+        });
+
+        document.getElementById('signupForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('signupEmail');
+            const username = document.getElementById('signupUsername');
+            const password = document.getElementById('signupPassword');
+            const confirmPassword = document.getElementById('signupConfirmPassword');
+            const emailError = document.getElementById('signupEmailError');
+            const usernameError = document.getElementById('signupUsernameError');
+            const passwordError = document.getElementById('signupPasswordError');
+            const confirmError = document.getElementById('signupConfirmError');
+            
+            let isValid = true;
+            
+            if (!email.value.includes('@')) {
+                emailError.style.display = 'block';
+                isValid = false;
+            } else {
+                emailError.style.display = 'none';
+            }
+            
+            if (username.value.length < 3) {
+                usernameError.style.display = 'block';
+                isValid = false;
+            } else {
+                usernameError.style.display = 'none';
+            }
+            
+            if (password.value.length < 6) {
+                passwordError.style.display = 'block';
+                isValid = false;
+            } else {
+                passwordError.style.display = 'none';
+            }
+            
+            if (password.value !== confirmPassword.value) {
+                confirmError.style.display = 'block';
+                isValid = false;
+            } else {
+                confirmError.style.display = 'none';
+            }
+            
+            if (isValid) {
+                alert('Account created successfully! You can now log in.');
+                document.getElementById('signupModal').style.display = 'none';
+                // Optionally, auto-fill login form with new username
+                document.getElementById('username').value = username.value;
+            }
+        });
+
+        document.getElementById('logoutBtn').addEventListener('click', function() {
+            document.getElementById('dashboardContainer').style.display = 'none';
+            document.getElementById('loginContainer').style.display = 'block';
+            document.body.style.alignItems = 'center';
+            document.body.style.paddingTop = '0';
+        });
+
+        function selectSubject(subject) {
+            alert(`Great choice! Loading ${subject} lessons...`);
+        }
+    </script>
+</body>
+</html>
+</content>
+</create_file> 
+
+<attempt_completion>
+</attempt_completion>
